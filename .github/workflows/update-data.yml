@@ -1,0 +1,36 @@
+name: Update stats
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/update-data.yml", "events.json"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-data
+
+jobs:
+  update:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scrape
+        id: scrape
+        shell: powershell
+        run: .\update.ps1
+      - name: Commit and push
+        if: steps.scrape.outputs.changed == 'true'
+        shell: powershell
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .cache events.js filters.js
+          git commit -m "Update stats"
+          if ($LASTEXITCODE -ne 0) { throw "commit failed" }
+          git push
+          if ($LASTEXITCODE -ne 0) { throw "push failed" }

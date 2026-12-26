@@ -102,3 +102,7 @@ Like the event scraper, each slice is cached (`.cache\slice_<eventId>_<map|agent
 | `scrape-lib.ps1` | Shared vlr.gg stats-table parser + CLI array-argument helper used by both scrapers |
 | `data.js` / `scrape.ps1` | Legacy pooled (rolling-timespan) scraper, used as a fallback if `events.js` doesn't exist |
 | `serve.ps1` | Optional tiny static server |
+
+## Automatic updates
+
+`.github/workflows/update-data.yml` runs `update.ps1` on GitHub every 6 hours and commits any new data. Run it by hand from the repo's Actions tab. After committing from your PC, run `git pull` first, since the workflow also commits.
