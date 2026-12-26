@@ -1,0 +1,9 @@
+[
+  { "id": 5, "key": "ascent", "label": "Ascent" },
+  { "id": 8, "key": "breeze", "label": "Breeze" },
+  { "id": 2, "key": "haven", "label": "Haven" },
+  { "id": 11, "key": "lotus", "label": "Lotus" },
+  { "id": 3, "key": "split", "label": "Split" },
+  { "id": 16, "key": "summit", "label": "Summit" },
+  { "id": 12, "key": "sunset", "label": "Sunset" }
+]
