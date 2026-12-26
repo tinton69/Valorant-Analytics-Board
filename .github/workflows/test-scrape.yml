@@ -1,0 +1,31 @@
+name: Test vlr.gg access
+
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/test-scrape.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and parse vlr.gg
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          . .\scrape-lib.ps1
+          $ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+          $base = "https://www.vlr.gg/event/stats/2765?tab=overview&min_rounds=0"
+          $r = Invoke-WebRequest -Uri $base -UserAgent $ua -SessionVariable s -UseBasicParsing
+          $all = @(Parse-PlayerRows $r.Content)
+          Start-Sleep -Seconds 2
+          $r = Invoke-WebRequest -Uri "$base&map_id=5" -UserAgent $ua -WebSession $s -UseBasicParsing
+          $map = @(Parse-PlayerRows $r.Content)
+          Write-Host "overall rows: $($all.Count), Ascent rows: $($map.Count)"
+          if ($all.Count -eq 0 -or $map.Count -eq 0) { throw "No player rows: blocked or page changed" }
